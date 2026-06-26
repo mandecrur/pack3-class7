@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase 7 — Quiz 11–15</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: #EEF2F7;
+    color: #1A2233;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+  }
+
+  .quiz-wrapper { width: 100%; max-width: 720px; }
+
+  .quiz-header { text-align: center; margin-bottom: 1.5rem; }
+  .quiz-header .tag {
+    display: inline-block;
+    background: #1A56DB;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.28rem 0.75rem;
+    border-radius: 3px;
+    margin-bottom: 0.5rem;
+  }
+  .quiz-header h1 {
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    font-weight: 700;
+    color: #0F1A2E;
+  }
+
+  .progress-bar-wrap {
+    background: #D8E2EF;
+    border-radius: 99px;
+    height: 6px;
+    margin-bottom: 0.5rem;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: #1A56DB;
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .progress-label {
+    font-size: 0.75rem;
+    color: #7A8DAA;
+    text-align: right;
+    margin-bottom: 1.2rem;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+
+  .card-top {
+    padding: 1.4rem 1.6rem 1.2rem;
+    border-bottom: 1px solid #EEF1F6;
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.9rem;
+  }
+  .q-num-badge {
+    background: #1A56DB;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem;
+    border-radius: 5px;
+  }
+
+  .stem {
+    font-size: 0.95rem;
+    line-height: 1.72;
+    color: #2A3550;
+  }
+  .stem em { font-style: italic; color: #1A56DB; }
+
+  .options {
+    padding: 1.2rem 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    text-align: left;
+    background: #F7F9FC;
+    border: 1.5px solid #DDE4EF;
+    border-radius: 9px;
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    font-size: 0.88rem;
+    line-height: 1.55;
+    color: #2A3550;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: #1A56DB;
+    background: #EEF4FF;
+    transform: translateY(-1px);
+  }
+  .option-btn:disabled { cursor: default; }
+
+  .option-btn .lbl {
+    font-weight: 700;
+    font-size: 0.8rem;
+    color: #9AAABF;
+    min-width: 1.4rem;
+    padding-top: 0.05rem;
+    flex-shrink: 0;
+  }
+
+  .option-btn.correct { border-color: #16A34A; background: #F0FDF4; }
+  .option-btn.correct .lbl { color: #16A34A; }
+  .option-btn.wrong { border-color: #DC2626; background: #FEF2F2; }
+  .option-btn.wrong .lbl { color: #DC2626; }
+  .option-btn em { font-style: italic; color: #1A56DB; }
+
+  .feedback {
+    display: none;
+    margin: 0 1.6rem 1.2rem;
+    border-radius: 9px;
+    padding: 1rem 1.1rem;
+    font-size: 0.87rem;
+    line-height: 1.65;
+    border-left: 4px solid #16A34A;
+    background: #F0FDF4;
+    color: #14532D;
+    animation: fadeIn 0.25s ease;
+  }
+  .feedback.wrong-fb { border-color: #DC2626; background: #FEF2F2; color: #7F1D1D; }
+  .feedback.show { display: block; }
+  .feedback strong { font-weight: 700; }
+  .feedback em { font-style: italic; color: #1A56DB; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-bottom {
+    padding: 1rem 1.6rem 1.4rem;
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px solid #EEF1F6;
+  }
+
+  .btn-next {
+    display: none;
+    background: #1A56DB;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.65rem 1.4rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn-next:hover { background: #1446B8; transform: translateY(-1px); }
+  .btn-next.show { display: inline-block; }
+
+  .score-screen {
+    display: none;
+    text-align: center;
+    padding: 2.5rem 1.6rem;
+  }
+  .score-screen.show { display: block; }
+  .score-circle {
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: #EEF4FF;
+    border: 4px solid #1A56DB;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.2rem;
+  }
+  .score-circle .big { font-size: 1.8rem; font-weight: 700; color: #1A56DB; line-height: 1; }
+  .score-circle .small { font-size: 0.65rem; color: #7A8DAA; }
+  .score-screen h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .score-screen p { font-size: 0.88rem; color: #5A6A85; margin-bottom: 1.4rem; }
+  .btn-restart {
+    background: #1A56DB; color: #fff;
+    border: none; border-radius: 8px;
+    padding: 0.7rem 1.6rem;
+    font-size: 0.9rem; font-weight: 600;
+    cursor: pointer; transition: background 0.15s;
+  }
+  .btn-restart:hover { background: #1446B8; }
+</style>
+</head>
+<body>
+
+<div class="quiz-wrapper">
+  <div class="quiz-header">
+    <div class="tag">Clase 7 · Preguntas 11–15</div>
+    <h1>Evaluación Formativa &amp; Retroalimentación</h1>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">Pregunta 11 de 15</div>
+
+  <div class="card">
+    <div id="questionArea">
+      <div class="card-top">
+        <div class="q-meta">
+          <span class="q-num-badge" id="qNumBadge">Q11</span>
+        </div>
+        <p class="stem" id="qStem"></p>
+      </div>
+      <div class="options" id="qOptions"></div>
+      <div class="feedback" id="qFeedback"></div>
+      <div class="card-bottom">
+        <button class="btn-next" id="btnNext">Siguiente →</button>
+      </div>
+    </div>
+
+    <div class="score-screen" id="scoreScreen">
+      <div class="score-circle">
+        <span class="big" id="scoreNum">0</span>
+        <span class="small">/ 5</span>
+      </div>
+      <h2 id="scoreTitle"></h2>
+      <p id="scoreMsg"></p>
+      <button class="btn-restart" onclick="restartQuiz()">Reintentar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    num: 11,
+    stem: "A teacher notices that most students in her class make the same error: saying <em>\"She don't like coffee\"</em> instead of <em>\"She doesn't like coffee.\"</em> She stops the class and writes on the board: <em>\"HE / SHE / IT → DOESN'T | I / YOU / WE / THEY → DON'T.\"</em> Which decision does this illustrate?",
+    options: [
+      "A) The teacher is providing descriptive feedback to an individual student about a specific error.",
+      "B) The teacher is using formative data to take an immediate pedagogical decision — a micro-lesson addressing a collective learning gap identified during the activity.",
+      "C) The teacher is conducting a summative evaluation to record how many students have not mastered third-person agreement."
+    ],
+    correct: 1,
+    explanation: "<strong>Respuesta: B</strong> — Cuando el docente detecta una brecha colectiva (la mayoría comete el mismo error), la decisión formativa correcta es una micro-lección inmediata para todo el grupo. Esta es la aplicación directa de la evaluación formativa: usar la información recogida durante el aprendizaje para reajustar las estrategias didácticas sobre la marcha. No es feedback individual (A) ni evaluación sumativa (C)."
+  },
+  {
+    num: 12,
+    stem: "Two teachers give feedback on the same student error (<em>\"Yesterday I go to the park\"</em>): Teacher A writes: <em>\"Wrong tense. Use past: 'went'.\"</em> Teacher B writes: <em>\"Look at 'yesterday' — what time period does this refer to? Is your verb in the right tense? What is the past form of 'go'? Rewrite the sentence.\"</em> Which teacher's feedback better promotes student autonomy, and why?",
+    options: [
+      "A) Teacher A — because the correction is clear and efficient, saving the student time.",
+      "B) Teacher B — because instead of giving the answer, the teacher uses questions that guide the student to identify the error and self-correct, developing the metacognitive skills needed to apply the same strategy to future errors.",
+      "C) Both are equally effective — the student reaches the correct form in both cases."
+    ],
+    correct: 1,
+    explanation: "<strong>Respuesta: B</strong> — La retroalimentación reflexiva promueve la autorregulación: el estudiante no solo corrige este error — aprende el proceso de cómo detectar y corregir errores similares en el futuro. Teacher A da la solución directamente (retroalimentación descriptiva). Teacher B activa el pensamiento del estudiante a través de preguntas — eso es exactamente lo que el MINEDU premia: el estudiante asume el control de su propio aprendizaje."
+  },
+  {
+    num: 13,
+    stem: "A teacher is conducting a role play activity (free speaking). One student says: <em>\"I can to swim very fast.\"</em> The teacher, without pausing the activity, responds naturally: <em>\"Oh, you can swim very fast! That's impressive — how often do you practice?\"</em> and continues the conversation. Which correction technique did the teacher use, and why is it appropriate in this context?",
+    options: [
+      "A) Explicit correction — the teacher gave the correct form by emphasizing \"can swim\" in their response.",
+      "B) Recast — the teacher reformulated the student's utterance correctly (\"you can swim\") without interrupting the fluency activity or signaling the error explicitly, which is appropriate during free speaking.",
+      "C) Delayed correction — the teacher noted the error to address it at the end of the class."
+    ],
+    correct: 1,
+    explanation: "<strong>Respuesta: B</strong> — El recast es especialmente apropiado durante actividades de fluidez porque no interrumpe la comunicación. El docente incorpora la forma correcta (<em>\"you can swim\"</em>) en su respuesta natural — el estudiante puede o no notarlo, pero la conversación continúa. En un role play, interrumpir para corregir destruiría la fluidez y el propósito comunicativo de la actividad."
+  },
+  {
+    num: 14,
+    stem: "At the end of a lesson, a teacher gives students a short exit ticket: <em>\"Write one sentence about what you did last weekend using simple past.\"</em> She reads the responses and notes that 60% use present tense verbs. Which action should she take based on this information?",
+    options: [
+      "A) Record the scores and count them toward the unit grade to motivate students to study more carefully.",
+      "B) Use this formative data to redesign the next lesson, targeting specifically the use of simple past with an activity that provides more context and practice before moving on to new content.",
+      "C) Give students a new grammar explanation sheet on simple past to study at home for homework."
+    ],
+    correct: 1,
+    explanation: "<strong>Respuesta: B</strong> — El exit ticket es una herramienta de evaluación formativa que revela la brecha de aprendizaje: la distancia entre el nivel actual (60% usa presente) y el esperado (simple past). La acción correcta es usar esa información para reajustar la siguiente clase — no para calificar (A, uso sumativo) ni para delegar al estudiante sin apoyo docente (C). La brecha es colectiva y debe abordarse con una decisión pedagógica inmediata."
+  },
+  {
+    num: 15,
+    stem: "A teacher gives the following written feedback on a student's paragraph: <em>\"You have structured your paragraph well. However, you should add connectors between your sentences. For example, change 'I wake up. I eat breakfast. I go to school' to 'First, I wake up. Then, I eat breakfast. Finally, I go to school.'\"</em> Which type of feedback is this, and what is its main limitation from the MINEDU perspective?",
+    options: [
+      "A) Reflective feedback — the teacher asks a guiding question to help the student discover the error.",
+      "B) Elementary feedback — the teacher only marks the paragraph as partially correct without explaining what to improve.",
+      "C) Descriptive feedback — the teacher explains the error and gives the corrected version step by step. While useful, it keeps the teacher in control of the thinking process and does not develop the student's autonomous error-detection capacity."
+    ],
+    correct: 2,
+    explanation: "<strong>Respuesta: C</strong> — La retroalimentación descriptiva es útil y más valiosa que la elemental, pero su limitación principal es que el docente mantiene el control absoluto del pensamiento: dice exactamente qué está mal y cómo corregirlo. El estudiante recibe la solución, no la desarrolla. El MINEDU premia la retroalimentación reflexiva, donde el docente plantea preguntas que llevan al estudiante a descubrir y aplicar la solución de forma autónoma."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function renderQuestion(idx) {
+  const q = questions[idx];
+  answered = false;
+
+  document.getElementById('qNumBadge').textContent = 'Q' + q.num;
+  document.getElementById('qStem').innerHTML = q.stem;
+
+  const optionsEl = document.getElementById('qOptions');
+  optionsEl.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="lbl">${['A','B','C'][i]})</span><span>${opt.replace(/^[ABC]\) /, '')}</span>`;
+    btn.addEventListener('click', () => selectAnswer(i));
+    optionsEl.appendChild(btn);
+  });
+
+  const fb = document.getElementById('qFeedback');
+  fb.className = 'feedback';
+  fb.innerHTML = '';
+
+  document.getElementById('btnNext').classList.remove('show');
+
+  const pct = (idx / questions.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Pregunta ${q.num} de 15`;
+}
+
+function selectAnswer(chosen) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const isCorrect = chosen === q.correct;
+  if (isCorrect) score++;
+
+  btns[chosen].classList.add(isCorrect ? 'correct' : 'wrong');
+  if (!isCorrect) btns[q.correct].classList.add('correct');
+
+  const fb = document.getElementById('qFeedback');
+  fb.innerHTML = q.explanation;
+  fb.className = 'feedback show' + (isCorrect ? '' : ' wrong-fb');
+
+  document.getElementById('btnNext').classList.add('show');
+}
+
+document.getElementById('btnNext').addEventListener('click', () => {
+  current++;
+  if (current < questions.length) {
+    renderQuestion(current);
+  } else {
+    showScore();
+  }
+});
+
+function showScore() {
+  document.getElementById('questionArea').style.display = 'none';
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('progressLabel').textContent = '¡Completado!';
+
+  const screen = document.getElementById('scoreScreen');
+  screen.classList.add('show');
+  document.getElementById('scoreNum').textContent = score;
+
+  const pct = (score / questions.length) * 100;
+  let title, msg;
+  if (pct === 100) {
+    title = '¡Perfecto! 🎉';
+    msg = 'Dominaste todas las preguntas 11–15 de la Clase 7.';
+  } else if (pct >= 60) {
+    title = '¡Buen trabajo!';
+    msg = 'Repasa las preguntas que fallaste y vuelve a intentarlo.';
+  } else {
+    title = 'Sigue practicando';
+    msg = 'Revisa la teoría de la Clase 7 y vuelve a intentarlo.';
+  }
+  document.getElementById('scoreTitle').textContent = title;
+  document.getElementById('scoreMsg').textContent = msg;
+}
+
+function restartQuiz() {
+  current = 0;
+  score = 0;
+  document.getElementById('questionArea').style.display = 'block';
+  document.getElementById('scoreScreen').classList.remove('show');
+  renderQuestion(0);
+}
+
+renderQuestion(0);
+</script>
+</body>
+</html>
